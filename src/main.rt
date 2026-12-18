@@ -1,0 +1,47 @@
+// Native Rattle entry point. The terminal driver supplies input and clock ticks.
+// One status line per request, with head-to-tail cell numbers following the food.
+#![dialect(Rust)]
+
+mod game;
+mod pace;
+
+use std::io::{self, Read, Write};
+
+fn main() {
+    let mut game = game::Game::new(17);
+    let mut input = io::stdin();
+    let mut out = io::stdout();
+    let mut key = [0u8; 1];
+    while let Ok(1) = input.read(&mut key) {
+        let k = key[0] as usize;
+        if k == 7 {
+            game.tick();
+        } else if k == 8 {
+            if input.read(&mut key).unwrap_or(0) != 1 {
+                return;
+            }
+            game = game::Game::new(key[0] as usize);
+        } else {
+            game.input(k);
+        }
+        let mut line = format!(
+            "{} {} {} {} {} {} {}",
+            game::WIDTH,
+            game::HEIGHT,
+            game.phase,
+            game.delay(),
+            game.score(),
+            game.dir,
+            game.food
+        );
+        let mut i = 0;
+        while i < game.len {
+            line.push_str(&format!(" {}", game.body[i]));
+            i += 1;
+        }
+        line.push('\n');
+        if out.write_all(line.as_bytes()).is_err() || out.flush().is_err() {
+            return;
+        }
+    }
+}
