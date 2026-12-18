@@ -1,0 +1,8 @@
+/build/
+/node_modules/
+/playwright-report/
+/test-results/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.DS_Store
