@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#261e58" />
+    <title>Pocket Snake</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overscroll-behavior: none;
+      }
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #271d55;
+        overflow: hidden;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #302940;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+      }
+      #valley {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #unit {
+        outline: none;
+        position: relative;
+        width: min(93vw, 72.5vh, 708px);
+        width: min(93vw, 72.5svh, 708px);
+        container-type: inline-size;
+      }
+      button {
+        background: none;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        color: inherit;
+        touch-action: none;
+        font: inherit;
+        outline-offset: 4px;
+      }
+      button:focus-visible {
+        outline: 3px solid #29bbe4;
+      }
+      button svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .sr {
+        position: absolute;
+        clip-path: inset(100%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .case {
+        position: relative;
+        margin-bottom: 2.3cqw;
+        border-radius: 6.8cqw 6.8cqw 10.6cqw 10.6cqw;
+        background: linear-gradient(118deg, #fff9e9 0%, #f6efde 32%, #efeadb 60%, #e1d9d0);
+        padding: 0 4cqw;
+        box-shadow:
+          inset 0 0.6cqw 0.3cqw #fffef5,
+          inset 0.4cqw 0 0.3cqw #fffced,
+          inset -0.55cqw -0.65cqw 0.4cqw #bcaeab,
+          inset -0.16cqw -0.35cqw 0.15cqw #ad9fa7,
+          0 0.55cqw 0 #aca2a7,
+          0 1.7cqw 0 #958b99,
+          0 2.25cqw 0 #716688,
+          0 2.45cqw 0 0.3cqw #302545,
+          0 0 0 0.44cqw #382844,
+          0 4.6cqw 4.7cqw #160e3c66,
+          0 1cqw 13cqw #18133625;
+      }
+      .brand {
+        display: flex;
+        height: 12.4cqw;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.8cqw 0 0.8cqw;
+      }
+      #logo {
+        width: 38.5cqw;
+        height: auto;
+      }
+      .led {
+        display: flex;
+        gap: 1.3cqw;
+        align-items: center;
+        margin-top: 0.3cqw;
+        color: #635c71;
+        font-family: 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 900;
+        font-size: 2cqw;
+        letter-spacing: 0.22cqw;
+      }
+      .led::before {
+        content: '';
+        display: block;
+        width: 1.95cqw;
+        height: 1.95cqw;
+        background: radial-gradient(
+          circle at 36% 30%,
+          #edffd1 5%,
+          #98ff62 23%,
+          #49e273 63%,
+          #149967 73%
+        );
+        border: 0.34cqw solid #433948;
+        border-radius: 50%;
+        box-shadow:
+          0 0.18cqw 0.2cqw #fff,
+          0 -0.2cqw 0.18cqw #0007,
+          0 0 1.5cqw #85ef64;
+      }
+      .frame {
+        position: relative;
+        padding: 0 2.9cqw 3cqw;
+        border-radius: 3.2cqw 3.2cqw 4.4cqw 4.4cqw;
+        background: linear-gradient(128deg, #373148 0%, #2b2840 55%, #252238 100%);
+        box-shadow:
+          inset 0 0.5cqw 0.2cqw #585167,
+          inset 0 -0.5cqw 0.32cqw #171629,
+          0 0 0 0.3cqw #130e24,
+          0 0 0 0.65cqw #b0a4ab,
+          0 0.8cqw 0 0.43cqw #ffffef;
+      }
+      #hud {
+        width: 100%;
+        height: 9cqw;
+      }
+      #field {
+        display: block;
+        width: 100%;
+        position: relative;
+        border-radius: 1.15cqw;
+        background: #b9d875;
+        box-shadow:
+          0 0.25cqw 0.1cqw 0.35cqw #51475b,
+          0 0 0 0.4cqw #161328;
+        overflow: hidden;
+        touch-action: none;
+      }
+      #field:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        box-shadow:
+          inset 0 0.65cqw 0 #162d3b26,
+          inset 0.34cqw 0 0 #162d3b12,
+          inset 0 0 2.3cqw #1a371e55;
+        border-radius: inherit;
+        background: linear-gradient(118deg, #fff3 0%, transparent 33%, transparent 80%, #d4ed8b14);
+      }
+      #game {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+      }
+      .deck {
+        position: relative;
+        height: 32.4cqw;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 1cqw;
+      }
+      .pad {
+        border-radius: 50%;
+        background: linear-gradient(150deg, #bcb3b4, #ded7cd 60%, #ded6cb);
+        box-shadow:
+          0 0.32cqw 0.2cqw #fff9ec,
+          inset 0 0.4cqw 0.8cqw #6854773b;
+        width: 26.8cqw;
+        height: 26.8cqw;
+        position: relative;
+        touch-action: none;
+      }
+      .cross {
+        width: 90%;
+        height: 90%;
+        position: absolute;
+        left: 5%;
+        top: 3.2%;
+        pointer-events: none;
+        filter: drop-shadow(0 0.65cqw 0 #100f22) drop-shadow(0 0.6cqw 0.38cqw #231b3385);
+        transition: transform 0.05s;
+      }
+      .pad[data-dir='0'] .cross {
+        transform: perspective(40cqw) rotateX(6deg);
+      }
+      .pad[data-dir='1'] .cross {
+        transform: perspective(40cqw) rotateY(6deg);
+      }
+      .pad[data-dir='2'] .cross {
+        transform: perspective(40cqw) rotateX(-6deg);
+      }
+      .pad[data-dir='3'] .cross {
+        transform: perspective(40cqw) rotateY(-6deg);
+      }
+      .pad button {
+        position: absolute;
+        width: 38%;
+        height: 38%;
+        border-radius: 13%;
+      }
+      #up {
+        left: 31%;
+        top: 0;
+      }
+      #left {
+        left: 0;
+        top: 31%;
+      }
+      #down {
+        bottom: 0;
+        left: 31%;
+      }
+      #right {
+        right: 0;
+        top: 31%;
+      }
+      .actions {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 36cqw;
+        height: 100%;
+        pointer-events: none;
+      }
+      .actions:before {
+        position: absolute;
+        top: 7.3cqw;
+        right: -0.9cqw;
+        width: 36cqw;
+        height: 17.5cqw;
+        content: '';
+        transform: rotate(-24deg);
+        border-radius: 15cqw;
+        background: linear-gradient(170deg, #bbaeaf, #d4c9c3 70%, #d6cec5);
+        box-shadow:
+          inset 0 0.45cqw 0.45cqw #95869591,
+          0 0.35cqw 0.2cqw #fffdf2;
+      }
+      .round {
+        position: absolute;
+        width: 14.5cqw;
+        height: 14.5cqw;
+        border-radius: 50%;
+        pointer-events: auto;
+        box-shadow:
+          0 0.85cqw 0 var(--rim),
+          0 1.55cqw 0 var(--edge),
+          0 1.9cqw 0.8cqw #2d123885,
+          0 1.25cqw 0.25cqw 0.48cqw #2c1a31,
+          0 0 0 0.34cqw var(--edge),
+          inset 0 0.68cqw 0.15cqw #ffffff62,
+          inset 0 -0.68cqw 0.15cqw #0002;
+        background: linear-gradient(155deg, var(--light) 5%, var(--colour) 68%);
+        transition:
+          filter 0.1s,
+          transform 0.05s;
+        display: grid;
+        place-items: center;
+      }
+      .round:active,
+      .round.pressed {
+        transform: translateY(0.96cqw);
+        box-shadow:
+          0 0.63cqw 0 0.15cqw var(--edge),
+          0 0.86cqw 0.5cqw #2d12388a,
+          0 0 0 0.35cqw var(--edge),
+          inset 0 0.6cqw 0.2cqw #fff5,
+          inset 0 -0.65cqw 0.2cqw #0002;
+      }
+      @media (hover: hover) {
+        .round:hover,
+        .pad:has(button:hover) svg {
+          filter: brightness(1.08);
+        }
+      }
+      #sound {
+        left: 2cqw;
+        top: 12.1cqw;
+        --rim: #493b8d;
+        --edge: #261b4d;
+        --light: #9485ff;
+        --colour: #7360d4;
+      }
+      #action {
+        right: 1.45cqw;
+        top: 4.5cqw;
+        --rim: #b62a47;
+        --edge: #6b162d;
+        --light: #ff806e;
+        --colour: #fa4857;
+      }
+      .round svg {
+        width: 50%;
+        height: 50%;
+        filter: drop-shadow(0 0.4cqw 0 #23003c4a);
+      }
+      #action svg {
+        width: 43%;
+        height: 43%;
+      }
+      #action[data-running='true'] .play,
+      #action[data-running='false'] .pause,
+      #sound[aria-pressed='true'] .mute,
+      #sound[aria-pressed='false'] .waves {
+        display: none;
+      }
+      .speaker {
+        display: flex;
+        gap: 1.03cqw;
+        position: absolute;
+        top: 16.2cqw;
+        left: 34.4cqw;
+        transform: skewX(-14deg);
+      }
+      .speaker b {
+        display: block;
+        width: 1.15cqw;
+        height: 6.8cqw;
+        box-shadow:
+          inset 0 0.65cqw 0.14cqw #231c31,
+          0 0.22cqw 0 0.08cqw #fff6ec,
+          0 -0.15cqw 0.1cqw 0.14cqw #9d8f89;
+        background: #665c69;
+        border-radius: 4cqw;
+      }
+      .speaker b:first-child,
+      .speaker b:last-child {
+        height: 4.3cqw;
+        margin-top: 1.25cqw;
+      }
+      .speaker b:nth-child(2),
+      .speaker b:nth-child(6) {
+        height: 5.8cqw;
+        margin-top: 0.5cqw;
+      }
+      #reset {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1cqw;
+        position: absolute;
+        left: 32.3cqw;
+        top: 4.65cqw;
+        width: 18cqw;
+        height: 9cqw;
+        color: #635a70;
+        font-weight: 900;
+        font-size: 2.05cqw;
+        letter-spacing: 0.17cqw;
+      }
+      #reset:before {
+        content: '';
+        display: block;
+        width: 5.65cqw;
+        height: 2.7cqw;
+        border-radius: 2cqw;
+        background: linear-gradient(#a69bad, #7f758f);
+        box-shadow:
+          0 0.45cqw 0 #483d57,
+          0 0.12cqw 0 0.36cqw #675d71,
+          0 0.5cqw 0.2cqw 0.38cqw #fffcec,
+          inset 0 0.33cqw 0.12cqw #ccc6d7;
+      }
+      #reset:active:before,
+      #reset.pressed:before {
+        transform: translateY(0.36cqw);
+        box-shadow: 0 0 0 0.33cqw #675d71;
+      }
+      .help {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4.8cqw;
+        color: #fff7ee;
+        font-size: clamp(12px, 2.45cqw, 16px);
+        line-height: 1;
+        font-weight: 600;
+        text-shadow: 0 2px 2px #140d36;
+        white-space: nowrap;
+        min-height: 4.6cqw;
+        margin-top: 6.3cqw;
+      }
+      .help div {
+        display: flex;
+        align-items: center;
+        gap: 1.35cqw;
+      }
+      kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.75em;
+        height: 1.75em;
+        padding: 0 0.48em;
+        border-radius: 0.38em;
+        border: 1px solid #e2dff2aa;
+        box-shadow: 0 0.15em 0 #a090c299;
+        background: #231d48d0;
+        letter-spacing: 0.03em;
+        color: #fff;
+        font:
+          700 0.91em/1 Arial,
+          sans-serif;
+      }
+      #arrows {
+        font-size: 1.03em;
+        line-height: 1;
+        letter-spacing: 0.05em;
+      }
+      #mobile {
+        display: none;
+      }
+      @media (pointer: coarse), (max-width: 560px) {
+        #keys {
+          display: none;
+        }
+        #mobile {
+          display: flex;
+          font-size: clamp(12px, 3.45cqw, 16px);
+          gap: 2cqw;
+          letter-spacing: 0.02em;
+        }
+        #unit {
+          width: min(94vw, 72svh);
+        }
+        #reset {
+          height: 11cqw;
+          top: 3.2cqw;
+        }
+      }
+      @media (max-height: 530px) and (orientation: landscape) {
+        #unit {
+          width: min(72vw, 109svh);
+        }
+        .case {
+          width: 132%;
+          margin-left: -16%;
+          padding: 1.5cqw 26cqw 2.4cqw;
+          margin-bottom: 1.7cqw;
+        }
+        .frame {
+          padding: 0 2cqw 2cqw;
+        }
+        #hud {
+          height: 7.9cqw;
+        }
+        .brand {
+          height: 10cqw;
+          padding: 0 2cqw;
+        }
+        #logo {
+          width: 32cqw;
+        }
+        .deck {
+          height: 0;
+          position: static;
+        }
+        .speaker,
+        .help,
+        #reset {
+          display: none !important;
+        }
+        .pad {
+          position: absolute;
+          width: 23cqw;
+          height: 23cqw;
+          left: 1.6cqw;
+          bottom: 21cqw;
+        }
+        .actions {
+          position: absolute;
+          right: 0.4cqw;
+          width: 23cqw;
+          top: 24cqw;
+          height: 39cqw;
+        }
+        .actions:before {
+          transform: rotate(-90deg);
+          right: -6.4cqw;
+          top: 10cqw;
+        }
+        #action {
+          top: 2cqw;
+          right: 4.2cqw;
+        }
+        #sound {
+          top: 20.5cqw;
+          left: 4.25cqw;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .round,
+        .cross {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="valley" aria-hidden="true"></canvas>
+    <main id="unit" tabindex="-1" aria-label="Pocket Snake">
+      <div class="case">
+        <header class="brand">
+          <h1 class="sr">Pocket Snake</h1>
+          <canvas id="logo" width="115" height="23" aria-hidden="true"></canvas>
+          <div class="led">POWER</div>
+        </header>
+        <section class="frame" aria-label="Game screen">
+          <canvas id="hud" width="460" height="48" aria-hidden="true"></canvas>
+          <button id="field" aria-label="Start game" aria-describedby="guide">
+            <canvas id="game" width="400" height="300"></canvas>
+          </button>
+          <output id="status" class="sr" aria-live="polite"></output>
+        </section>
+        <section class="deck" aria-label="Game controls">
+          <div class="pad" id="pad" role="group" aria-label="Directions">
+            <svg class="cross" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="rubber" x2=".5" y2="1">
+                  <stop stop-color="#504c62" />
+                  <stop offset="1" stop-color="#292739" />
+                </linearGradient>
+                <linearGradient id="inner" x2=".3" y2="1">
+                  <stop stop-color="#242335" />
+                  <stop offset="1" stop-color="#464258" />
+                </linearGradient>
+                <path
+                  id="padshape"
+                  d="M44 3H76Q80 3 80 7V40H113Q117 40 117 44V76Q117 80 113 80H80V113Q80 117 76 117H44Q40 117 40 113V80H7Q3 80 3 76V44Q3 40 7 40H40V7Q40 3 44 3Z"
+                />
+                <path id="arrow" d="M50 27 60 14 70 27Z" stroke-linejoin="round" stroke-width="2" />
+              </defs>
+              <use href="#padshape" stroke="#171523" fill="#161422" stroke-width="4" />
+              <use href="#padshape" fill="url(#rubber)" stroke="#656178" stroke-width="1.6" />
+              <path
+                d="M6 42H42V8Q42 5 45 5H75 M80 42H113"
+                fill="none"
+                stroke="#857c93"
+                stroke-width="2.5"
+              />
+              <path
+                d="M5 75Q5 78 8 78H40 M42 112Q42 115 45 115H75Q78 115 78 112 M80 78H112Q115 78 115 75"
+                fill="none"
+                stroke="#1f1e2a"
+                stroke-width="3"
+              />
+              <g fill="#b4adca" stroke="#b4adca">
+                <use href="#arrow" />
+                <use href="#arrow" transform="rotate(90 60 60)" />
+                <use href="#arrow" transform="rotate(180 60 60)" />
+                <use href="#arrow" transform="rotate(270 60 60)" />
+              </g>
+              <circle cx="60" cy="60" r="13" fill="#706881" />
+              <circle cx="60" cy="59" r="13" fill="url(#inner)" />
+            </svg>
+            <button id="up" data-key="0" aria-label="Up"></button>
+            <button id="right" data-key="1" aria-label="Right"></button>
+            <button id="down" data-key="2" aria-label="Down"></button>
+            <button id="left" data-key="3" aria-label="Left"></button>
+          </div>
+          <button id="reset" aria-label="Restart game">RESET</button>
+          <div class="speaker" aria-hidden="true">
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+          </div>
+          <div class="actions">
+            <button
+              class="round"
+              id="sound"
+              aria-label="Sound"
+              aria-pressed="true"
+              title="Sound (M)"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true" fill="#fff9ed">
+                <path d="M3 11H9L16 5V27L9 21H3Z" />
+                <g fill="none" stroke="#fff9ed" stroke-width="3" stroke-linecap="round">
+                  <path class="waves" d="M20 11Q24 16 20 21M24 6Q33 16 24 26" />
+                  <path class="mute" d="M21 12l8 8m0-8-8 8" />
+                </g>
+              </svg>
+            </button>
+            <button
+              class="round"
+              id="action"
+              data-running="false"
+              aria-label="Play"
+              title="Play or pause (Space)"
+            >
+              <svg viewBox="0 0 32 32" fill="#fff9ed" aria-hidden="true">
+                <path class="play" d="M6 4Q6 1 9 3L29 14Q32 16 29 18L9 29Q6 30 6 27Z" />
+                <path class="pause" d="M5 4H13V28H5ZM19 4H27V28H19Z" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+      <div class="help" id="keys" aria-hidden="true">
+        <div><kbd id="arrows">← ↑ ↓ →</kbd>Move</div>
+        <div><kbd>Space</kbd>Play / Pause</div>
+        <div><kbd>R</kbd>Restart</div>
+      </div>
+      <div id="mobile" class="help" aria-hidden="true">Swipe or use the D-pad to steer</div>
+      <p id="guide" class="sr">
+        Eat apples and avoid the walls and yourself. Use the arrow keys, WASD, swipe or the
+        directional pad. Space starts or pauses. R restarts. M toggles sound.
+      </p>
+    </main>
+    <script>
+      'use strict';
+      /*COMPAT*/
+      const engine = (() => {
+        try {
+          const bytes = Uint8Array.from(atob('__MODULE__'), (c) => c.charCodeAt(0));
+          return new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+        } catch (err) {
+          return compat();
+        }
+      })();
+      const byId = (id) => document.getElementById(id);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /*GAME_UI*/
+    </script>
+  </body>
+</html>
