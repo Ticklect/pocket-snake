@@ -1,0 +1,20 @@
+{
+  "name": "pocket-snake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A single-file Snake game with a shared Rattle engine and a pixel-art handheld.",
+  "homepage": "https://pocket-snake.leonlawrence304.chatgpt.site",
+  "repository": "github:Ticklect/pocket-snake",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "npm run build && npm run test:rules && npm run test:engines && npm run test:browser",
+    "test:rules": "rustc --edition=2021 --test tests/rules.rs -o build/rules && build/rules",
+    "test:engines": "node tests/compare.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "binaryen": "132.0.0",
+    "playwright": "1.62.1",
+    "terser": "5.51.4"
+  }
+}
