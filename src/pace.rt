@@ -1,0 +1,13 @@
+// A plain Rattle module. Keep the game between 85 and 175 ms per move.
+#![dialect(Rattle)]
+
+#[total]
+pub fn period(apples: usize) -> usize
+    ensures { (85 ≤ result) × (result ≤ 175) }
+{
+    if apples >= 18 {
+        85
+    } else {
+        175 - apples * 5
+    }
+}
