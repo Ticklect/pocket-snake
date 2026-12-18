@@ -1,0 +1,12 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "pocket_snake",
+    deps = ["//library/std"],
+)
+
+rattle_binary(
+    name = "pocket_snake_dev",
+    deps = ["//library/std"],
+    proved = False,
+)
